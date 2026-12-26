@@ -14,7 +14,7 @@ proxmox_pool     = "packer"
 iso_storage_pool = "packer"
 
 # ISO Configuration
-iso_file = "packer:iso/rhel-9.8-x86_64-dvd.iso"
+iso_file = "packer:iso/rhel-9.9-x86_64-dvd.iso"
 
 # VM Configuration
 vm_id         = 9001
