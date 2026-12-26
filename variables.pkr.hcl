@@ -6,7 +6,7 @@ variable "proxmox_url" {
 
 variable "proxmox_username" {
   type        = string
-  description = "Proxmox API username (e.g., root@pam!packer)"
+  description = "Proxmox API username (e.g., packer@pve!ci)"
 }
 
 variable "proxmox_token" {
@@ -24,6 +24,16 @@ variable "insecure_skip_tls_verify" {
 variable "proxmox_node" {
   type        = string
   description = "Proxmox node name to build on"
+}
+
+variable "proxmox_pool" {
+  type        = string
+  description = "Proxmox pool for the build VM and the template"
+}
+
+variable "iso_storage_pool" {
+  type        = string
+  description = "Storage for the generated kickstart ISO, which is deleted after the build"
 }
 
 # VM Configuration
@@ -48,7 +58,7 @@ variable "template_name" {
 # ISO Configuration
 variable "iso_file" {
   type        = string
-  description = "Path to RHEL 9 ISO on Proxmox (e.g., local:iso/rhel-9.4-x86_64-dvd.iso)"
+  description = "Path to RHEL 9 ISO on Proxmox (e.g., packer:iso/rhel-9.8-x86_64-dvd.iso)"
 }
 
 # Hardware Configuration

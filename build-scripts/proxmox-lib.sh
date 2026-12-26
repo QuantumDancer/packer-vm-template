@@ -31,7 +31,7 @@ fi
 # Pre-declare so a value missing from the pkrvars file surfaces as our error
 # message below rather than a `set -u` unbound-variable abort in the caller.
 PROXMOX_URL="" PROXMOX_USERNAME="" PROXMOX_TOKEN="" PROXMOX_NODE=""
-INSECURE_TLS="" VM_ID="" VM_NAME="" TEMPLATE_NAME=""
+INSECURE_TLS="" VM_ID="" VM_NAME="" TEMPLATE_NAME="" PROXMOX_POOL=""
 
 # Parse the pkrvars file with a real tokenizer instead of grep/sed so that
 # comments, indentation, and spacing changes cannot corrupt the values.
@@ -48,6 +48,7 @@ wanted = {
     "vm_id": "VM_ID",
     "vm_name": "VM_NAME",
     "template_name": "TEMPLATE_NAME",
+    "proxmox_pool": "PROXMOX_POOL",
 }
 
 # Matches: key = "quoted value"  |  key = bare_value   (trailing # comment ok)
@@ -65,7 +66,7 @@ for line in open(sys.argv[1]):
 PYEOF
 )"
 
-for var in PROXMOX_URL PROXMOX_USERNAME PROXMOX_TOKEN PROXMOX_NODE VM_ID VM_NAME TEMPLATE_NAME; do
+for var in PROXMOX_URL PROXMOX_USERNAME PROXMOX_TOKEN PROXMOX_NODE VM_ID VM_NAME TEMPLATE_NAME PROXMOX_POOL; do
     if [ -z "${!var}" ]; then
         echo -e "${RED}Error: could not read '${var,,}' from ${VARS_FILE}${NC}" >&2
         exit 1
@@ -101,7 +102,9 @@ proxmox_api() {
         "${base_url}/api2/json${endpoint}"
 }
 
-# Prints the VM's config as JSON, or nothing if the VM does not exist.
+# Prints the VM's config as JSON, or nothing if the VM does not exist or is not
+# in the pool: Proxmox only lists VMs that the login may see. Creating a VM with
+# an ID that is taken fails, so an unseen VM is never overwritten.
 # Existence is checked via the node's VM list because the config endpoint
 # answers HTTP 500 for unknown VMs, which curl -f cannot tell apart from a
 # genuine API failure.

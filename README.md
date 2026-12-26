@@ -50,14 +50,40 @@ A full build takes about 6 minutes.
 ## Prerequisites
 
 1. **Proxmox VE** with:
-   - RHEL 9 ISO uploaded to `local` storage
-   - API token for Packer (e.g. `root@pam!packer`)
+   - The login `packer@pve` with its pool, storage and token, see
+     [Proxmox login](#proxmox-login)
+   - RHEL 9 ISO on the storage `packer`
    - Network bridge configured (default: `vmbr1`)
 2. **Packer** (with the `proxmox` plugin, installed by `packer init`) and
    `mkisofs`/`xorriso` on the build machine (used to generate the kickstart
    CD).
 3. Network-wise the build machine only needs to reach the **Proxmox API**
    (port 8006); the build VM never connects back to it.
+
+## Proxmox login
+
+The build logs in as `packer@pve!ci`, which has rights only on what it needs:
+
+| Where | What it may do |
+|---|---|
+| Pool `packer` | create, change, start, stop, clone and delete VMs |
+| Storage `packer` | upload and delete ISOs |
+| Storage `local-zfs` | create disks |
+| Bridge `vmbr1` | connect VMs, without VLAN tags |
+
+- **The VMs are created in the pool,** because Proxmox drops permissions on a
+  VM together with the VM, and every build deletes 9001 and 9002. Both Packer
+  (`proxmox_pool`) and the clone in `promote-template.sh` name it.
+- **The template 9001 has to be in the pool.** If somebody recreates it by hand,
+  add it: `pveum pool modify packer --vms 9001`. Otherwise the build doesn't see
+  it and stops before the swap, with HTTP 500 for the clone.
+- **ISOs have a storage of their own,** because the build deletes its kickstart
+  CD, and the right to delete covers every file on a storage.
+- **For a new RHEL release,** put the ISO on the storage `packer` and change
+  `iso_file`.
+
+The user and its rights are managed outside this repo. Another pool, storage or
+bridge needs new rights there first.
 
 ## Directory Structure
 
@@ -85,8 +111,8 @@ Build values live in two places:
 
 - `variables.pkr.hcl` declares the variables (types, defaults).
 - `variables.ci.pkrvars.hcl` holds the actual, secret-free values (Proxmox
-  URL and node, ISO, VM IDs, hardware sizing). Hardware defaults are 4 cores,
-  4 GB RAM, and a 10G disk on `local-zfs`.
+  URL and node, pool, storages, ISO, VM IDs, hardware sizing). Hardware
+  defaults are 4 cores, 4 GB RAM, and a 10G disk on `local-zfs`.
 
 The two secrets — the Proxmox API token and the `packer` build password — are
 never stored in the repo. They come from the masked+protected GitLab CI
@@ -150,7 +176,9 @@ registered; see the comment there for details.
 ## Troubleshooting
 
 - **Build fails with "ISO not found"** — check the exact ISO volid:
-  `pvesm list local --content iso`.
+  `pvesm list packer --content iso`.
+- **HTTP 500 for the clone at the end** — the template is not in the pool, see
+  [Proxmox login](#proxmox-login).
 - **SSH timeout during build** — the install likely failed or the kickstart
   was not applied. Watch the VM console in the Proxmox UI, or grab a
   screenshot from the node:
