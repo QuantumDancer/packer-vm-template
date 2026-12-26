@@ -4,12 +4,17 @@
 
 # Proxmox Connection
 proxmox_url              = "https://proxmox-01.home.rottlr.de:8006/api2/json"
-proxmox_username         = "root@pam!packer"
+proxmox_username         = "packer@pve!ci"
 insecure_skip_tls_verify = false
 proxmox_node             = "proxmox-01"
 
+# Limits of the Proxmox login: it may only touch VMs in this pool, and only
+# ISOs on this storage. See "Proxmox login" in README.md.
+proxmox_pool     = "packer"
+iso_storage_pool = "packer"
+
 # ISO Configuration
-iso_file = "local:iso/rhel-9.8-x86_64-dvd.iso"
+iso_file = "packer:iso/rhel-9.8-x86_64-dvd.iso"
 
 # VM Configuration
 vm_id         = 9001

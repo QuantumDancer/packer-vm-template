@@ -9,6 +9,7 @@ set -euo pipefail
 # live ID instead: delete old VM_ID -> full-clone BUILD_VM_ID to VM_ID ->
 # convert to template -> delete BUILD_VM_ID. Terraform references the
 # template by ID, which is why VM_ID must stay stable across rebuilds.
+# The clone has to be created in the pool, or the login could not touch it.
 # If this script dies mid-swap the new template still exists at BUILD_VM_ID
 # and can be promoted by re-running it.
 
@@ -40,7 +41,7 @@ fi
 
 echo -e "${YELLOW}Cloning ${BUILD_VM_ID} -> ${VM_ID}...${NC}"
 clone_upid=$(proxmox_api POST "/nodes/${PROXMOX_NODE}/qemu/${BUILD_VM_ID}/clone" \
-    "newid=${VM_ID}" "name=${TEMPLATE_NAME}" "full=1" | jq -r '.data')
+    "newid=${VM_ID}" "name=${TEMPLATE_NAME}" "full=1" "pool=${PROXMOX_POOL}" | jq -r '.data')
 wait_for_task "$clone_upid"
 
 echo -e "${YELLOW}Converting ${VM_ID} to a template...${NC}"

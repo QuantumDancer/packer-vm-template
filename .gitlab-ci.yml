@@ -3,7 +3,7 @@
 # firewall pinhole to the Proxmox API.
 #
 # Secrets (masked + protected CI variables, so main-only):
-#   PROXMOX_TOKEN        - API token for root@pam!packer
+#   PROXMOX_TOKEN        - secret of the API token packer@pve!ci
 #   PACKER_SSH_PASSWORD  - plaintext matching the hash in kickstart/ks.cfg
 
 stages:

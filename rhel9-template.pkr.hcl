@@ -15,9 +15,11 @@ source "proxmox-iso" "rhel9" {
   insecure_skip_tls_verify = var.insecure_skip_tls_verify
   node                     = var.proxmox_node
 
-  # VM Settings
+  # VM Settings. The login has rights on VMs only through the pool. Don't set
+  # `tags`: Proxmox checks them against the VM, which isn't in the pool yet.
   vm_id   = var.vm_id
   vm_name = var.vm_name
+  pool    = var.proxmox_pool
 
   # ISO Settings
   boot_iso {
@@ -33,7 +35,7 @@ source "proxmox-iso" "rhel9" {
     index            = 3
     cd_files         = ["kickstart/ks.cfg"]
     cd_label         = "OEMDRV"
-    iso_storage_pool = "local"
+    iso_storage_pool = var.iso_storage_pool
     unmount          = true
   }
 
